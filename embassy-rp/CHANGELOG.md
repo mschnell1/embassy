@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased - ReleaseDate
 - `SpinlockRawMutex` implements `ScopedRawMutex` and `ConstInit` from `mutex-traits`, for the new embassy-sync mutex trait.
+- **Breaking:** replace the `time-driver` feature with `time-driver-timer0`. Add the `time-driver-timer1` feature, which uses TIMER1 as the time driver on the RP235x.
 - USB device: implement `IsoEndpointIn` with service-interval scheduling, phase locking for intervals > 1, and SOF-driven dropping of uncollected packets.
 - PAC types no longer implement `Debug` by default.
 - Add `pac-defmt` and `pac-debug` Cargo features, which implement `defmt::Format` and `Debug` for PAC types.

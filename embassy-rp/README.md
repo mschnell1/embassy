@@ -13,7 +13,12 @@ complete operations in low power mode and handling interrupts, so that applicati
 
 ## `embassy-time` time driver
 
-If the `time-driver` feature is enabled, the HAL uses the TIMER peripheral as a global time driver for [embassy-time](https://crates.io/crates/embassy-time), with a tick rate of 1MHz.
+If a `time-driver-*` feature is enabled, the HAL uses a timer peripheral as a global time driver for [embassy-time](https://crates.io/crates/embassy-time), with a tick rate of 1MHz:
+
+* `time-driver-timer0`: TIMER0 (TIMER on the RP2040).
+* `time-driver-timer1`: TIMER1. Only on the RP235x.
+
+Enable at most one of these features.
 
 ## Embedded-hal
 
@@ -23,5 +28,5 @@ The `embassy-rp` HAL implements the traits from [embedded-hal](https://crates.io
 
 This crate can run on any executor.
 
-Optionally, some features requiring [`embassy-time`](https://crates.io/crates/embassy-time) can be activated with the `time-driver` feature. If you enable it,
+Optionally, some features requiring [`embassy-time`](https://crates.io/crates/embassy-time) can be activated with a `time-driver-*` feature. If you enable one,
 you must link an `embassy-time` driver in your project.

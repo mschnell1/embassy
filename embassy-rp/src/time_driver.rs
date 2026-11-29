@@ -1,4 +1,12 @@
 //! Timer driver.
+//!
+//! The timer is selected with a `time-driver-*` Cargo feature.
+
+#[cfg(all(feature = "time-driver-timer0", feature = "time-driver-timer1"))]
+compile_error!("Enable only one `time-driver-*` feature.");
+#[cfg(all(feature = "rp2040", feature = "time-driver-timer1"))]
+compile_error!("The RP2040 has no TIMER1. Use the `time-driver-timer0` feature.");
+
 use core::cell::{Cell, RefCell};
 
 use critical_section::{CriticalSection, Mutex};
@@ -6,8 +14,10 @@ use embassy_time_driver::Driver;
 use embassy_time_queue_utils::Queue;
 #[cfg(feature = "rp2040")]
 use pac::TIMER;
-#[cfg(feature = "_rp235x")]
+#[cfg(all(feature = "_rp235x", feature = "time-driver-timer0"))]
 use pac::TIMER0 as TIMER;
+#[cfg(all(feature = "_rp235x", feature = "time-driver-timer1"))]
+use pac::TIMER1 as TIMER;
 
 use crate::interrupt::InterruptExt;
 use crate::{interrupt, pac};
@@ -123,9 +133,13 @@ pub unsafe fn init() {
     {
         interrupt::TIMER_IRQ_0.enable();
     }
-    #[cfg(feature = "_rp235x")]
+    #[cfg(all(feature = "_rp235x", feature = "time-driver-timer0"))]
     {
         interrupt::TIMER0_IRQ_0.enable();
+    }
+    #[cfg(all(feature = "_rp235x", feature = "time-driver-timer1"))]
+    {
+        interrupt::TIMER1_IRQ_0.enable();
     }
 }
 
@@ -135,8 +149,14 @@ fn TIMER_IRQ_0() {
     DRIVER.check_alarm()
 }
 
-#[cfg(all(feature = "rt", feature = "_rp235x"))]
+#[cfg(all(feature = "rt", feature = "_rp235x", feature = "time-driver-timer0"))]
 #[interrupt]
 fn TIMER0_IRQ_0() {
+    DRIVER.check_alarm()
+}
+
+#[cfg(all(feature = "rt", feature = "_rp235x", feature = "time-driver-timer1"))]
+#[interrupt]
+fn TIMER1_IRQ_0() {
     DRIVER.check_alarm()
 }

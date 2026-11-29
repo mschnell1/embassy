@@ -11,20 +11,21 @@ documentation = "https://docs.embassy.dev/embassy-rp"
 
 [package.metadata.embassy]
 build = [
-    {target = "thumbv6m-none-eabi", features = ["defmt", "rp2040", "time-driver"]},
-    {target = "thumbv6m-none-eabi", features = ["log", "rp2040", "time-driver"]},
-    {target = "thumbv6m-none-eabi", features = ["intrinsics", "rp2040", "time-driver"]},
-    {target = "thumbv6m-none-eabi", features = ["qspi-as-gpio", "rp2040", "time-driver"]},
-    {target = "thumbv8m.main-none-eabihf", features = ["defmt", "rp235xa", "time-driver"]},
-    {target = "thumbv8m.main-none-eabihf", features = ["log", "rp235xa", "time-driver"]},
-    {target = "thumbv8m.main-none-eabihf", features = ["binary-info", "rp235xa", "time-driver"]},
-    {target = "thumbv8m.main-none-eabihf", features = ["defmt", "rp235xa", "time-driver", "embassy-crypto-rng"]},
+    {target = "thumbv6m-none-eabi", features = ["defmt", "rp2040", "time-driver-timer0"]},
+    {target = "thumbv6m-none-eabi", features = ["log", "rp2040", "time-driver-timer0"]},
+    {target = "thumbv6m-none-eabi", features = ["intrinsics", "rp2040", "time-driver-timer0"]},
+    {target = "thumbv6m-none-eabi", features = ["qspi-as-gpio", "rp2040", "time-driver-timer0"]},
+    {target = "thumbv8m.main-none-eabihf", features = ["defmt", "rp235xa", "time-driver-timer0"]},
+    {target = "thumbv8m.main-none-eabihf", features = ["log", "rp235xa", "time-driver-timer0"]},
+    {target = "thumbv8m.main-none-eabihf", features = ["binary-info", "rp235xa", "time-driver-timer0"]},
+    {target = "thumbv8m.main-none-eabihf", features = ["defmt", "rp235xa", "time-driver-timer1"]},
+    {target = "thumbv8m.main-none-eabihf", features = ["defmt", "rp235xa", "time-driver-timer0", "embassy-crypto-rng"]},
 ]
 
 [package.metadata.embassy_docs]
 src_base = "https://github.com/embassy-rs/embassy/blob/embassy-rp-v$VERSION/embassy-rp/src/"
 src_base_git = "https://github.com/embassy-rs/embassy/blob/$COMMIT/embassy-rp/src/"
-features = ["defmt", "unstable-pac", "time-driver"]
+features = ["defmt", "unstable-pac", "time-driver-timer0"]
 flavors = [
     { name = "rp2040", target = "thumbv6m-none-eabi", features = ["rp2040"] },
     { name = "rp235xa", target = "thumbv8m.main-none-eabihf", features = ["rp235xa"] },
@@ -34,7 +35,7 @@ flavors = [
 [package.metadata.docs.rs]
 # TODO: it's not GREAT to set a specific target, but docs.rs builds will fail otherwise
 # for now, default to rp2040
-features = ["defmt", "unstable-pac", "time-driver", "rp2040"]
+features = ["defmt", "unstable-pac", "time-driver-timer0", "rp2040"]
 
 [features]
 default = [ "rt" ]
@@ -67,8 +68,16 @@ critical-section-impl = ["critical-section/restore-state-u8"]
 ## There are no plans to make this stable.
 unstable-pac = []
 
-## Enable the timer for use with `embassy-time` with a 1MHz tick rate.
-time-driver = ["dep:embassy-time-driver", "embassy-time-driver?/tick-hz-1_000_000", "dep:embassy-time-queue-utils"]
+#! ### Time driver
+#! Enable at most one of these features to use a timer as the `embassy-time` driver, with a 1MHz tick rate.
+
+## Use TIMER0 as the `embassy-time` driver. On the RP2040 this is the only timer, `TIMER`.
+time-driver-timer0 = ["_time-driver"]
+## Use TIMER1 as the `embassy-time` driver. Only available on the RP235x.
+time-driver-timer1 = ["_time-driver"]
+
+# Internal feature. Enabled by every `time-driver-*` feature.
+_time-driver = ["dep:embassy-time-driver", "embassy-time-driver?/tick-hz-1_000_000", "dep:embassy-time-queue-utils"]
 
 ## Enable the thread-mode executor.
 executor-thread = ["dep:embassy-executor"]

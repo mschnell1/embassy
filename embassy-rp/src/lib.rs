@@ -55,7 +55,7 @@ pub mod spi;
 mod spinlock;
 pub mod spinlock_mutex;
 pub mod time;
-#[cfg(feature = "time-driver")]
+#[cfg(feature = "_time-driver")]
 pub mod time_driver;
 #[cfg(feature = "_rp235x")]
 pub mod trng;
@@ -632,7 +632,7 @@ pub fn init(config: config::Config) -> Peripherals {
 
     unsafe {
         clocks::init(config.clocks);
-        #[cfg(feature = "time-driver")]
+        #[cfg(feature = "_time-driver")]
         time_driver::init();
         dma::init();
     }

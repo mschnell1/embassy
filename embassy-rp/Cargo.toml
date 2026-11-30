@@ -69,15 +69,19 @@ critical-section-impl = ["critical-section/restore-state-u8"]
 unstable-pac = []
 
 #! ### Time driver
-#! Enable at most one of these features to use a timer as the `embassy-time` driver, with a 1MHz tick rate.
+#! Enable at most one of these features to use a timer as the `embassy-time` driver.
+#! Each feature also sets the tick rate.
 
-## Use TIMER0 as the `embassy-time` driver. On the RP2040 this is the only timer, `TIMER`.
-time-driver-timer0 = ["_time-driver"]
-## Use TIMER1 as the `embassy-time` driver. Only available on the RP235x.
-time-driver-timer1 = ["_time-driver"]
+## Use TIMER0 as the `embassy-time` driver, with a 1MHz tick rate. On the RP2040 this is the only timer, `TIMER`.
+time-driver-timer0 = ["_time-driver", "embassy-time-driver?/tick-hz-1_000_000"]
+## Use TIMER1 as the `embassy-time` driver, with a 1MHz tick rate. Only available on the RP235x.
+time-driver-timer1 = ["_time-driver", "embassy-time-driver?/tick-hz-1_000_000"]
+## Use the always-on (AON) timer in POWMAN as the `embassy-time` driver, with a 1kHz tick rate.
+## Only available on the RP235x.
+time-driver-aon = ["_time-driver", "embassy-time-driver?/tick-hz-1_000"]
 
 # Internal feature. Enabled by every `time-driver-*` feature.
-_time-driver = ["dep:embassy-time-driver", "embassy-time-driver?/tick-hz-1_000_000", "dep:embassy-time-queue-utils"]
+_time-driver = ["dep:embassy-time-driver", "dep:embassy-time-queue-utils"]
 
 ## Enable the thread-mode executor.
 executor-thread = ["dep:embassy-executor"]

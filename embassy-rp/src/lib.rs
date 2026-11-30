@@ -55,7 +55,10 @@ pub mod spi;
 mod spinlock;
 pub mod spinlock_mutex;
 pub mod time;
-#[cfg(feature = "_time-driver")]
+#[cfg(any(feature = "time-driver-timer0", feature = "time-driver-timer1"))]
+pub mod time_driver;
+#[cfg(feature = "time-driver-aon")]
+#[path = "time_driver_aon.rs"]
 pub mod time_driver;
 #[cfg(feature = "_rp235x")]
 pub mod trng;

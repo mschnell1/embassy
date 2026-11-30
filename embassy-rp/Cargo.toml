@@ -75,6 +75,8 @@ unstable-pac = []
 time-driver-timer0 = ["_time-driver"]
 ## Use TIMER1 as the `embassy-time` driver. Only available on the RP235x.
 time-driver-timer1 = ["_time-driver"]
+## Use the RISC-V machine timer (MTIME) in SIO as the `embassy-time` driver. Only available on the RP235x.
+time-driver-mtime = ["_time-driver"]
 
 # Internal feature. Enabled by every `time-driver-*` feature.
 _time-driver = ["dep:embassy-time-driver", "embassy-time-driver?/tick-hz-1_000_000", "dep:embassy-time-queue-utils"]
